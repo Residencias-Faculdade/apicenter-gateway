@@ -1,3 +1,5 @@
+export type GatewayStatus = 'UP' | 'DOWN' | 'DEGRADED' | 'INATIVO' | 'UNKNOWN';
+
 export interface GatewayResponseDTO{
 
     id: number;
@@ -17,6 +19,24 @@ export interface GatewayResponseDTO{
     rateLimit: number;
     backendIds: number[];
     backends: GatewayBackendResponseDTO[];
+    status?: GatewayStatus;
+    latenciaMs?: number;
+    disponibilidade?: number;
+    ultimoErro?: string | null;
+    verificadoEm?: string;
+
+}
+
+export interface GatewayPaginaResponseDTO{
+
+    totalElements: number;
+    totalPages: number;
+    size: number;
+    content: GatewayResponseDTO[];
+    number: number;
+    first: boolean;
+    last: boolean;
+    empty: boolean;
 
 }
 

@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { GatewayUpdateDTO, GatewayCreateDTO, GatewayResponseDTO } from "../models/gateway.model";
+import { GatewayUpdateDTO, GatewayCreateDTO, GatewayResponseDTO, GatewayPaginaResponseDTO } from "../models/gateway.model";
 
 
 @Injectable ({
@@ -11,8 +11,12 @@ export class GatewayService {
     private apiUrl = 'http://localhost:4000/v1/gateways';
     constructor (private http: HttpClient) {}
 
-    listar(): Observable<GatewayResponseDTO[]> {
-        return this.http.get<GatewayResponseDTO[]>(this.apiUrl)
+    listar(page = 0, size = 8, tag?: string): Observable<GatewayPaginaResponseDTO> {
+        let params = new HttpParams().set('page', page).set('size', size);
+        if (tag) {
+            params = params.set('tag', tag);
+        }
+        return this.http.get<GatewayPaginaResponseDTO>(this.apiUrl, { params })
     };
 
     buscarPorId(id: number): Observable<GatewayResponseDTO> {

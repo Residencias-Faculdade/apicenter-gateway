@@ -273,14 +273,83 @@ code {
   text-transform: uppercase;
 }
 
-.status.ativo {
+.status.up {
   background: #dcfce7;
   color: #166534;
 }
 
-.status.inativo {
+.status.degraded {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status.down {
   background: #fee2e2;
   color: #991b1b;
+}
+
+.status.unknown,
+.status.inativo {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.status-detalhe,
+.status-erro {
+  display: block;
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 0.7rem;
+}
+
+.status-erro {
+  color: #b91c1c;
+}
+
+.contadores {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.atualizado {
+  color: #6b7280;
+  font-size: 0.7rem;
+}
+
+.simulacao {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 0.74rem;
+}
+
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 0 4px;
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+.paginacao button {
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.paginacao button:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.paginacao button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .tags {

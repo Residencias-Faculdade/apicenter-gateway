@@ -46,21 +46,17 @@ export class GatewayList implements OnInit, OnDestroy {
   protected readonly tagSelecionada = signal<TagDetail | null>(null);
   protected readonly mensagem = signal<string | null>(null);
   protected readonly somenteComTag = signal(false);
+  protected readonly pagina = signal(0);
+  protected readonly totalPaginas = signal(0);
+  protected readonly totalElementos = signal(0);
+  protected readonly atualizadoEm = signal<string | null>(null);
 
-  protected readonly gatewaysVisiveis = computed(() => {
-    const tag = this.tagSelecionada();
+  private readonly tamanhoPagina = 8;
+  private timerAtualizacao: ReturnType<typeof setInterval> | null = null;
 
-    if (!this.somenteComTag() || !tag) {
-      return this.gateways();
-    }
+  protected readonly gatewaysVisiveis = computed(() => this.gateways());
 
-    const alvo = normalizar(tag.name);
-    return this.gateways().filter((gateway) =>
-      (gateway.tags ?? []).some((nome) => normalizar(nome) === alvo),
-    );
-  });
-
-  protected readonly totalGateways = computed(() => this.gateways().length);
+  protected readonly totalGateways = computed(() => this.totalElementos());
 
   private readonly onTagSelected = (evento: Event): void => {
     const detalhe = (evento as CustomEvent<TagDetail>).detail;
@@ -71,6 +67,8 @@ export class GatewayList implements OnInit, OnDestroy {
 
     this.tagSelecionada.set(detalhe);
     this.mensagem.set(null);
+    this.pagina.set(0);
+    this.carregar(true);
   };
 
   constructor(
@@ -89,19 +87,39 @@ export class GatewayList implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.carregar();
     this.carregarTags();
+    this.timerAtualizacao = setInterval(() => this.carregar(true), 8000);
   }
 
   ngOnDestroy(): void {
     window.removeEventListener(TAG_SELECTED_EVENT, this.onTagSelected);
+    if (this.timerAtualizacao !== null) {
+      clearInterval(this.timerAtualizacao);
+      this.timerAtualizacao = null;
+    }
   }
 
-  protected carregar(): void {
-    this.carregando.set(true);
+  protected carregar(silencioso = false): void {
+    if (!silencioso) {
+      this.carregando.set(true);
+    }
     this.erro.set(null);
 
-    this.gatewayService.listar().subscribe({
-      next: (gateways) => {
-        this.gateways.set(gateways);
+    const tag = this.somenteComTag() ? this.tagSelecionada()?.name : undefined;
+
+    this.gatewayService.listar(this.pagina(), this.tamanhoPagina, tag).subscribe({
+      next: (pagina) => {
+        if (pagina.number > 0 && pagina.empty) {
+          this.pagina.set(pagina.number - 1);
+          this.carregar(silencioso);
+          return;
+        }
+        this.gateways.set(pagina.content);
+        this.pagina.set(pagina.number);
+        this.totalPaginas.set(pagina.totalPages);
+        this.totalElementos.set(pagina.totalElements);
+        this.atualizadoEm.set(
+          new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        );
         this.carregando.set(false);
       },
       error: () => {
@@ -136,6 +154,8 @@ export class GatewayList implements OnInit, OnDestroy {
     if (!idSelecionado) {
       this.tagSelecionada.set(null);
       this.limparStorage();
+      this.pagina.set(0);
+      this.carregar(true);
       return;
     }
 
@@ -147,6 +167,8 @@ export class GatewayList implements OnInit, OnDestroy {
 
     this.tagSelecionada.set(tag);
     this.mensagem.set(null);
+    this.pagina.set(0);
+    this.carregar(true);
 
     try {
       localStorage.setItem(SELECTED_TAG_STORAGE_KEY, JSON.stringify(tag));
@@ -213,10 +235,33 @@ export class GatewayList implements OnInit, OnDestroy {
     } catch {
       void 0;
     }
+    this.pagina.set(0);
+    this.carregar(true);
   }
 
-  protected statusLabel(ativo: boolean): string {
-    return ativo ? 'Ativo' : 'Inativo';
+  protected irParaPagina(destino: number): void {
+    const limite = Math.max(0, this.totalPaginas() - 1);
+    const alvo = Math.min(Math.max(0, destino), limite);
+    if (alvo === this.pagina()) {
+      return;
+    }
+    this.pagina.set(alvo);
+    this.carregar();
+  }
+
+  protected paginaAnterior(): void {
+    this.irParaPagina(this.pagina() - 1);
+  }
+
+  protected proximaPagina(): void {
+    this.irParaPagina(this.pagina() + 1);
+  }
+
+  protected statusLabel(gateway: GatewayResponseDTO): string {
+    if (!gateway.ativo) {
+      return 'Inativo';
+    }
+    return gateway.status ?? 'UNKNOWN';
   }
 
   protected tagsDo(gateway: GatewayResponseDTO): string[] {

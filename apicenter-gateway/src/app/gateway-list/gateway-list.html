@@ -7,8 +7,16 @@
         Serviços de entrada gerenciados pelo API Center. Vincule as tags cadastradas no
         micro frontend <strong>Tags CRUD</strong> a cada gateway.
       </p>
+      <p class="simulacao">
+        Saúde, latência e disponibilidade simuladas no ambiente local · atualização automática a cada 8s
+      </p>
     </div>
-    <span class="counter">{{ totalGateways() }} gateways</span>
+    <div class="contadores">
+      <span class="counter">{{ totalGateways() }} gateways</span>
+      @if (atualizadoEm(); as hora) {
+        <span class="atualizado">atualizado {{ hora }}</span>
+      }
+    </div>
   </header>
 
   <div class="comunicacao">
@@ -90,9 +98,25 @@
               <td><code>{{ gateway.contextPath }}</code></td>
               <td>{{ gateway.porta }}</td>
               <td>
-                <span class="status" [class.ativo]="gateway.ativo" [class.inativo]="!gateway.ativo">
-                  {{ statusLabel(gateway.ativo) }}
+                <span
+                  class="status"
+                  [class.up]="gateway.ativo && gateway.status === 'UP'"
+                  [class.degraded]="gateway.ativo && gateway.status === 'DEGRADED'"
+                  [class.down]="gateway.ativo && gateway.status === 'DOWN'"
+                  [class.unknown]="gateway.ativo && (gateway.status === 'UNKNOWN' || !gateway.status)"
+                  [class.inativo]="!gateway.ativo"
+                >
+                  {{ statusLabel(gateway) }}
                 </span>
+                <small class="status-detalhe">
+                  {{ gateway.ativo ? 'admin: ativo' : 'admin: inativo' }}
+                  @if (gateway.latenciaMs != null) {
+                    · {{ gateway.latenciaMs }} ms
+                  }
+                </small>
+                @if (gateway.ultimoErro) {
+                  <small class="status-erro">{{ gateway.ultimoErro }}</small>
+                }
               </td>
               <td>
                 <div class="tags">
@@ -132,5 +156,21 @@
         </tbody>
       </table>
     </div>
+
+    @if (totalPaginas() > 1) {
+      <div class="paginacao">
+        <button type="button" (click)="paginaAnterior()" [disabled]="pagina() === 0">
+          Anterior
+        </button>
+        <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
+        <button
+          type="button"
+          (click)="proximaPagina()"
+          [disabled]="pagina() >= totalPaginas() - 1"
+        >
+          Próxima
+        </button>
+      </div>
+    }
   }
 </section>

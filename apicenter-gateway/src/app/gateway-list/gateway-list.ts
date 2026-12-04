@@ -28,6 +28,7 @@ type GatewayTagApplied = {
 const TAG_SELECTED_EVENT = 'apicenter:tag-selected';
 const GATEWAY_APPLIED_EVENT = 'apicenter:gateway-tag-applied';
 const SELECTED_TAG_STORAGE_KEY = 'apicenter:selectedTag';
+const GATEWAY_FILTER_KEY = 'apicenter:draft:gateway-filter';
 
 @Component({
   selector: 'gateway-list',
@@ -78,6 +79,11 @@ export class GatewayList implements OnInit, OnDestroy {
   ) {
     window.addEventListener(TAG_SELECTED_EVENT, this.onTagSelected);
     this.restaurarTagSelecionada();
+    try {
+      this.somenteComTag.set(localStorage.getItem(GATEWAY_FILTER_KEY) === 'true');
+    } catch {
+      void 0;
+    }
   }
 
   ngOnInit(): void {
@@ -202,6 +208,11 @@ export class GatewayList implements OnInit, OnDestroy {
 
   protected alternarFiltro(): void {
     this.somenteComTag.update((valor) => !valor);
+    try {
+      localStorage.setItem(GATEWAY_FILTER_KEY, String(this.somenteComTag()));
+    } catch {
+      void 0;
+    }
   }
 
   protected statusLabel(ativo: boolean): string {

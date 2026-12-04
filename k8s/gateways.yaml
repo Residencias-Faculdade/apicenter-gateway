@@ -1,0 +1,466 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-nginx
+  namespace: apicenter
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / {
+        add_header Access-Control-Allow-Origin * always;
+        add_header Cache-Control "no-store" always;
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ =404;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gw-pagamentos
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '1'
+  annotations:
+    apicenter.io/node-port: '30081'
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apicenter-gateway
+      apicenter.io/gateway-id: '1'
+  template:
+    metadata:
+      labels:
+        app: apicenter-gateway
+        apicenter.io/gateway-id: '1'
+    spec:
+      containers:
+        - name: gateway
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GATEWAY_NAME
+              value: gw-pagamentos
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - printf '%s@%s' "$GATEWAY_NAME" "$(hostname)" > /usr/share/nginx/html/index.html; exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: config
+          configMap:
+            name: gateway-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-pagamentos
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '1'
+spec:
+  type: NodePort
+  selector:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '1'
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gw-cadastro
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '2'
+  annotations:
+    apicenter.io/node-port: '30082'
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apicenter-gateway
+      apicenter.io/gateway-id: '2'
+  template:
+    metadata:
+      labels:
+        app: apicenter-gateway
+        apicenter.io/gateway-id: '2'
+    spec:
+      containers:
+        - name: gateway
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GATEWAY_NAME
+              value: gw-cadastro
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - printf '%s@%s' "$GATEWAY_NAME" "$(hostname)" > /usr/share/nginx/html/index.html; exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: config
+          configMap:
+            name: gateway-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-cadastro
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '2'
+spec:
+  type: NodePort
+  selector:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '2'
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30082
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gw-relatorios
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '3'
+  annotations:
+    apicenter.io/node-port: '30083'
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apicenter-gateway
+      apicenter.io/gateway-id: '3'
+  template:
+    metadata:
+      labels:
+        app: apicenter-gateway
+        apicenter.io/gateway-id: '3'
+    spec:
+      containers:
+        - name: gateway
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GATEWAY_NAME
+              value: gw-relatorios
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - printf '%s@%s' "$GATEWAY_NAME" "$(hostname)" > /usr/share/nginx/html/index.html; exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: config
+          configMap:
+            name: gateway-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-relatorios
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '3'
+spec:
+  type: NodePort
+  selector:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '3'
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30083
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gw-checkout
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '4'
+  annotations:
+    apicenter.io/node-port: '30084'
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apicenter-gateway
+      apicenter.io/gateway-id: '4'
+  template:
+    metadata:
+      labels:
+        app: apicenter-gateway
+        apicenter.io/gateway-id: '4'
+    spec:
+      containers:
+        - name: gateway
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GATEWAY_NAME
+              value: gw-checkout
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - printf '%s@%s' "$GATEWAY_NAME" "$(hostname)" > /usr/share/nginx/html/index.html; exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: config
+          configMap:
+            name: gateway-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-checkout
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '4'
+spec:
+  type: NodePort
+  selector:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '4'
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30084
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gw-antifraude
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '5'
+  annotations:
+    apicenter.io/node-port: '30085'
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apicenter-gateway
+      apicenter.io/gateway-id: '5'
+  template:
+    metadata:
+      labels:
+        app: apicenter-gateway
+        apicenter.io/gateway-id: '5'
+    spec:
+      containers:
+        - name: gateway
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GATEWAY_NAME
+              value: gw-antifraude
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - printf '%s@%s' "$GATEWAY_NAME" "$(hostname)" > /usr/share/nginx/html/index.html; exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: config
+          configMap:
+            name: gateway-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-antifraude
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '5'
+spec:
+  type: NodePort
+  selector:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '5'
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30085
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gw-notificacoes
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '6'
+  annotations:
+    apicenter.io/node-port: '30086'
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: apicenter-gateway
+      apicenter.io/gateway-id: '6'
+  template:
+    metadata:
+      labels:
+        app: apicenter-gateway
+        apicenter.io/gateway-id: '6'
+    spec:
+      containers:
+        - name: gateway
+          image: nginx:1.27-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: GATEWAY_NAME
+              value: gw-notificacoes
+          command:
+            - /bin/sh
+            - -c
+          args:
+            - printf '%s@%s' "$GATEWAY_NAME" "$(hostname)" > /usr/share/nginx/html/index.html; exec nginx -g 'daemon off;'
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d/default.conf
+              subPath: default.conf
+      volumes:
+        - name: config
+          configMap:
+            name: gateway-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gw-notificacoes
+  namespace: apicenter
+  labels:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '6'
+spec:
+  type: NodePort
+  selector:
+    app: apicenter-gateway
+    apicenter.io/gateway-id: '6'
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30086

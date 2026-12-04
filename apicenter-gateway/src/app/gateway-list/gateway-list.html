@@ -8,7 +8,7 @@
         micro frontend <strong>Tags CRUD</strong> a cada gateway.
       </p>
       <p class="simulacao">
-        Saúde, latência e disponibilidade simuladas no ambiente local · atualização automática a cada 8s
+        Status, réplicas e latência vêm do ambiente local · atualização automática a cada 8s
       </p>
     </div>
     <div class="contadores">
@@ -114,8 +114,22 @@
                     · {{ gateway.latenciaMs }} ms
                   }
                 </small>
+                @if (gateway.desiredReplicas != null) {
+                  <small class="status-k8s">
+                    k8s · {{ gateway.readyReplicas }}/{{ gateway.desiredReplicas }} pods
+                  </small>
+                }
                 @if (gateway.ultimoErro) {
                   <small class="status-erro">{{ gateway.ultimoErro }}</small>
+                }
+                @if (pingDo(gateway.id); as ping) {
+                  <small
+                    class="ping"
+                    [class.ok]="ping.estado === 'ok'"
+                    [class.erro]="ping.estado === 'erro'"
+                  >
+                    {{ ping.mensagem }}
+                  </small>
                 }
               </td>
               <td>
@@ -146,6 +160,16 @@
                 >
                   Vincular tag
                 </button>
+                @if (gateway.nodePort) {
+                  <button
+                    type="button"
+                    class="testar"
+                    [disabled]="pingDo(gateway.id)?.estado === 'testando'"
+                    (click)="testarGateway(gateway)"
+                  >
+                    Testar
+                  </button>
+                }
               </td>
             </tr>
           } @empty {

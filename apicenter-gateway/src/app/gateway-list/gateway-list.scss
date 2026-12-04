@@ -306,6 +306,56 @@ code {
   color: #b91c1c;
 }
 
+.status-k8s {
+  display: block;
+  margin-top: 4px;
+  color: #1d4ed8;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.ping {
+  display: block;
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 0.68rem;
+  max-width: 220px;
+}
+
+.ping.ok {
+  color: #166534;
+}
+
+.ping.erro {
+  color: #b91c1c;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.testar {
+  padding: 5px 10px;
+  border: 1px solid #1d4ed8;
+  border-radius: 7px;
+  background: #fff;
+  color: #1d4ed8;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.testar:hover:not(:disabled) {
+  background: #eff6ff;
+}
+
+.testar:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
 .contadores {
   display: flex;
   flex-direction: column;

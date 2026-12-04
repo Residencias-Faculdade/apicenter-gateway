@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: apicenter
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gateway-api
+  namespace: apicenter
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: gateway-api-leitura
+  namespace: apicenter
+rules:
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+    verbs:
+      - get
+      - list
+      - watch
+  - apiGroups:
+      - ''
+    resources:
+      - pods
+      - services
+      - endpoints
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: gateway-api-leitura
+  namespace: apicenter
+subjects:
+  - kind: ServiceAccount
+    name: gateway-api
+    namespace: apicenter
+roleRef:
+  kind: Role
+  name: gateway-api-leitura
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-api
+  namespace: apicenter
+  labels:
+    app: gateway-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway-api
+  template:
+    metadata:
+      labels:
+        app: gateway-api
+    spec:
+      serviceAccountName: gateway-api
+      containers:
+        - name: gateway-api
+          image: apicenter/gateway-api:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: K8S_MODE
+              value: 'true'
+            - name: K8S_NAMESPACE
+              value: apicenter
+          ports:
+            - containerPort: 4000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway-api
+  namespace: apicenter
+  labels:
+    app: gateway-api
+spec:
+  type: NodePort
+  selector:
+    app: gateway-api
+  ports:
+    - port: 4000
+      targetPort: 4000
+      nodePort: 30080

@@ -24,6 +24,19 @@ export interface GatewayResponseDTO{
     disponibilidade?: number;
     ultimoErro?: string | null;
     verificadoEm?: string;
+    nodePort?: number | null;
+    desiredReplicas?: number;
+    readyReplicas?: number;
+    pods?: GatewayPodDTO[];
+
+}
+
+export interface GatewayPodDTO{
+
+    nome: string;
+    fase: string;
+    pronto: boolean;
+    reinicios: number;
 
 }
 

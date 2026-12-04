@@ -50,6 +50,7 @@ export class GatewayList implements OnInit, OnDestroy {
   protected readonly totalPaginas = signal(0);
   protected readonly totalElementos = signal(0);
   protected readonly atualizadoEm = signal<string | null>(null);
+  protected readonly pingPorGateway = signal<Record<number, { estado: string; mensagem: string }>>({});
 
   private readonly tamanhoPagina = 8;
   private timerAtualizacao: ReturnType<typeof setInterval> | null = null;
@@ -262,6 +263,48 @@ export class GatewayList implements OnInit, OnDestroy {
       return 'Inativo';
     }
     return gateway.status ?? 'UNKNOWN';
+  }
+
+  protected pingDo(id: number): { estado: string; mensagem: string } | null {
+    return this.pingPorGateway()[id] ?? null;
+  }
+
+  protected testarGateway(gateway: GatewayResponseDTO): void {
+    if (!gateway.nodePort) {
+      return;
+    }
+
+    this.pingPorGateway.update((atual) => ({
+      ...atual,
+      [gateway.id]: { estado: 'testando', mensagem: 'enviando requisição...' },
+    }));
+
+    const controlador = new AbortController();
+    const limite = setTimeout(() => controlador.abort(), 4000);
+    const inicio = performance.now();
+
+    fetch(`http://localhost:${gateway.nodePort}/`, {
+      cache: 'no-store',
+      signal: controlador.signal,
+    })
+      .then(async (resposta) => {
+        const corpo = (await resposta.text()).trim().slice(0, 80);
+        const duracao = Math.round(performance.now() - inicio);
+        this.pingPorGateway.update((atual) => ({
+          ...atual,
+          [gateway.id]: {
+            estado: resposta.ok ? 'ok' : 'erro',
+            mensagem: resposta.ok ? `${corpo} · ${duracao} ms` : `HTTP ${resposta.status}`,
+          },
+        }));
+      })
+      .catch(() => {
+        this.pingPorGateway.update((atual) => ({
+          ...atual,
+          [gateway.id]: { estado: 'erro', mensagem: 'sem resposta pelo Service do Kubernetes' },
+        }));
+      })
+      .finally(() => clearTimeout(limite));
   }
 
   protected tagsDo(gateway: GatewayResponseDTO): string[] {

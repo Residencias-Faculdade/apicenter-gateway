@@ -4,10 +4,11 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build --configuration production && node scripts/postbuild.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:apicenter-gateway": "node dist/apicenter-gateway/server/server.mjs"
+    "serve:ssr:apicenter-gateway": "node dist/apicenter-gateway/server/server.mjs",
+    "build:dev": "ng build"
   },
   "private": true,
   "packageManager": "npm@11.17.0",
@@ -15,6 +16,7 @@
     "@angular/common": "^21.2.0",
     "@angular/compiler": "^21.2.0",
     "@angular/core": "^21.2.0",
+    "@angular/elements": "21.2.25",
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/platform-server": "^21.2.0",

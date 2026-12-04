@@ -22,6 +22,17 @@ else
   echo "Cluster ${CLUSTER} já existe."
 fi
 
+k3d kubeconfig merge "$CLUSTER" -d >/dev/null
+kubectl config use-context "k3d-${CLUSTER}" >/dev/null
+
+if [[ -f /.dockerenv ]]; then
+  servidor="$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')"
+  porta="${servidor##*:}"
+  if [[ "$servidor" == *"0.0.0.0"* || "$servidor" == *"127.0.0.1"* ]]; then
+    kubectl config set-cluster "k3d-${CLUSTER}" --server="https://host.docker.internal:${porta}" >/dev/null
+  fi
+fi
+
 echo "Construindo a imagem da API..."
 docker build -t apicenter/gateway-api:local "$RAIZ/mock-server" >/dev/null
 

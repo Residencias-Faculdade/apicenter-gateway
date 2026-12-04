@@ -10,6 +10,9 @@ options:
       - arg: --disable=traefik
         nodeFilters:
           - server:0
+      - arg: --tls-san=host.docker.internal
+        nodeFilters:
+          - server:0
 ports:
   - port: 4000:30080
     nodeFilters:

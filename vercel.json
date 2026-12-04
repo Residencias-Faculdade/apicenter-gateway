@@ -1,0 +1,13 @@
+{
+  "buildCommand": "npm --prefix apicenter-gateway run build",
+  "outputDirectory": "apicenter-gateway/dist/apicenter-gateway/browser",
+  "installCommand": "npm --prefix apicenter-gateway install",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ]
+}
